@@ -1,0 +1,17 @@
+# DexBinder 2.0
+
+PWA estática para una colección personal Pokémon TCG. 1.025 especies, 319 posiciones adicionales, 84 páginas de 16 cartas.
+
+## Publicación
+1. Crea un repositorio público `dexbinder` en GitHub.
+2. Extrae el ZIP y sube todos los archivos a la raíz de la rama main (Add file > Upload files). No subas respaldos JSON personales.
+3. Settings > Pages > Deploy from a branch > main > /(root) > Save.
+4. Abre la URL HTTPS indicada por Pages cuando termine el despliegue.
+
+## iPhone
+Safari > Compartir > Agregar a inicio > Abrir como app web > Agregar. Instala primero y luego importa tu respaldo V1 desde Datos. El almacenamiento puede ser distinto en Safari y la app instalada.
+
+## Datos
+Fotos y registros locales en IndexedDB, sin sincronización. Exporta respaldos JSON regularmente. OCR con Tesseract.js desde CDN, requiere internet y confirmación manual. El binder y registro manual funcionan offline tras una primera visita conectada.
+
+Herramienta no oficial; no incluye imágenes oficiales de cartas.
