@@ -46,3 +46,13 @@ Límites generaciones: 151, 251, 386, 493, 649, 721, 809, 905, 1025. Estadístic
 
 ## Primer encargo sugerido para Codex
 Lee AGENTS.md y este archivo. Audita el repositorio actual sin modificarlo: revisa instalación PWA en Chrome/iPhone, caché y estrategia de actualización, IndexedDB y respaldo, flujo OCR, compatibilidad con GitHub Pages. Enumera hallazgos verificables por severidad y propone una V2.1 incremental, con pruebas de aceptación y sin comprometer datos existentes. No afirmes haber probado dispositivos reales si no los tienes.
+
+
+## V2.1 propuesta — escaneo múltiple
+Issue #1; rama feature/batch-card-scan. Cambios pendientes de aprobación y validación real.
+- Nuevo batch-scan.js (JavaScript clásico, sin build): lote de hasta 12 fotos, modos 4×4 o carta individual, vista previa con márgenes comunes, OCR local de título y número de colección (eng+spa), revisión de cada celda antes de guardar. Las fotos deben ser rectas y bien iluminadas; no hay corrección automática de perspectiva ni detección arbitraria de cartas.
+- TCGdex REST v2 (es/en/ja) recibe nombre para buscar cartas; se filtra localmente el número leído, se consulta la ficha y el usuario confirma la edición. Japonés: selección manual de especie; OCR actual no reconoce escritura japonesa. No identifica holo/reverse ni autenticidad. El catálogo puede tener lagunas y errores; no se guarda una coincidencia sin confirmación.
+- Los recortes del lote son temporales. Cada registro nuevo añade artwork (URL validada de assets.tcgdex.net) y catalogId; si no hay edición seleccionada, la vista usa ilustración de especie de PokéAPI. El binder y lista ahora prefieren imágenes digitales; las fotos previas se conservan en registros y editor (extras pueden mostrar su foto). Imágenes externas requieren conexión; no se promete caché offline de imágenes. No se suben fotografías a TCGdex.
+- El guardado por lote omite especies ya existentes y repeticiones dentro del lote; se conservan IndexedDB, clave records, JSON v1 y CSV. Importación restaura artwork solo si es una URL permitida.
+- sw.js: caché dexbinder-v2.1.0 incluye batch-scan.js. Verificar actualización en dispositivos ya instalados antes de publicar.
+- Pruebas efectuadas: sintaxis JS y funciones puras de cuadrícula, márgenes, número de colección, validación URL, fallback de especie, registro sin foto, edición y búsqueda manual. Pendiente: ejecución integrada en navegador, fotos reales de 16 cartas, varias fotos, catálogo en directo, duplicados/restore real, Chrome/iPhone y actualización PWA.
