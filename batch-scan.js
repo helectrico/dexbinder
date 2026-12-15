@@ -6,7 +6,7 @@ function speciesArt(n){return n>=1&&n<=1025?ART_PREFIX+n+'.png':''}
 function displayImage(r,n){return !r?'':validArtwork(r.artwork)?r.artwork:speciesArt(n)||r.photo||''}
 function imageFailed(img){const fallback=img.dataset.fallback;if(fallback&&img.getAttribute('src')!==fallback){img.src=fallback;return}img.hidden=true}
 function cardImage(r,n,cls=''){const src=displayImage(r,n);return src?'<img class="'+esc(cls)+'" src="'+esc(src)+'" data-fallback="'+esc(speciesArt(n))+'" onerror="imageFailed(this)" alt="'+esc(validArtwork(r.artwork)?'Imagen de catálogo':'Miniatura del Pokémon')+'" loading="lazy">':''}
-function collectorNumber(text){const m=String(text||'').match(/\b([A-Z]{0,5}\s*\d{1,4})\s*\/\s*([A-Z]{0,5}\s*\d{1,4})\b/i);return m?m[1].replace(/\s/g,'').toUpperCase()+'/'+m[2].replace(/\s/g,'').toUpperCase():''}
+function collectorNumber(text){const m=String(text||'').match(/\b([A-Z]{0,5}\d{1,4})\s*\/\s*([A-Z]{0,5}\d{1,4})\b/i);return m?m[1].toUpperCase()+'/'+m[2].toUpperCase():''}
 function canonicalNumber(v){return String(v||'').toUpperCase().replace(/\s+/g,'').replace(/^([A-Z]*)0+(\d)/,'$1$2')}
 function numberMatches(localId,entered){return !entered||canonicalNumber(localId)===canonicalNumber(entered.split('/')[0])}
 function gridRect(w,h,rows,cols,index,mx,my){const left=w*mx/100,top=h*my/100,cw=(w-2*left)/cols,ch=(h-2*top)/rows;return [Math.round(left+(index%cols)*cw),Math.round(top+Math.floor(index/cols)*ch),Math.round(cw),Math.round(ch)]}
