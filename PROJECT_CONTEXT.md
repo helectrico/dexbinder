@@ -56,3 +56,12 @@ Issue #1; rama feature/batch-card-scan. Cambios pendientes de aprobación y vali
 - El guardado por lote omite especies ya existentes y repeticiones dentro del lote; se conservan IndexedDB, clave records, JSON v1 y CSV. Importación restaura artwork solo si es una URL permitida.
 - sw.js: caché dexbinder-v2.1.0 incluye batch-scan.js. Verificar actualización en dispositivos ya instalados antes de publicar.
 - Pruebas efectuadas: sintaxis JS y funciones puras de cuadrícula, márgenes, número de colección, validación URL, fallback de especie, registro sin foto, edición y búsqueda manual. Pendiente: ejecución integrada en navegador, fotos reales de 16 cartas, varias fotos, catálogo en directo, duplicados/restore real, Chrome/iPhone y actualización PWA.
+
+## V2.2 — segundo binder
+
+V2.1 ya se integró en main. V2.2 añade dos colecciones independientes dentro de la misma PWA, sin migración del almacén de la primera. Las reglas de orden nacional y los 319 extras fijos corresponden a Full Pokédex.
+
+- El selector recuerda el último binder con dexbinder-active. IndexedDB conserva collection/records y agrega la clave records-30 en el mismo almacén. El respaldo local alternativo usa dexbinder-fallback-30.
+- En el segundo binder cada clave identifica una especie o un extra y el campo slot identifica una posición única de 1 a 360. Las páginas del lote se asignan desde la cara visible, nueve posiciones por foto. La Pokédex y las generaciones miden especies únicas y el indicador principal mide ocupación.
+- JSON v1 para Full Pokédex, v2 con binder "30" para aniversario. La importación rechaza cruces y posiciones repetidas o inválidas. El CSV se ordena por posición física.
+- Caché dexbinder-v2.2.0 con URL versionada para batch-scan.js. Probar instalación, actualización, fotos reales y uso sin conexión en Chrome e iPhone antes de dar por validada la experiencia móvil.
