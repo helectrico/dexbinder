@@ -1,4 +1,4 @@
-/* DexBinder 2.1 — escaneo local por cuadrícula y catálogo TCGdex. */
+/* DexBinder 2.2 — escaneo local por cuadrícula y catálogo TCGdex. */
 'use strict';
 const ART_PREFIX='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
 function validArtwork(v){return typeof v==='string'&&/^https:\/\/assets\.tcgdex\.net\/[a-zA-Z0-9._/-]+\/(?:low|high)\.(?:webp|png|jpg)$/.test(v)&&!v.includes('..')&&v.length<500}
@@ -22,7 +22,7 @@ function createBatchUI(){
  let files=[],rows=[],running=false,saving=false,ready=false,token=0,previewUrl='',previewIdx=0;
  function message(s){status.textContent=s}
  function controls(){start.disabled=running||saving||ready||!files.length;saveBtn.disabled=running||saving||!ready||!rows.some(r=>r.checked&&r.n);cancel.disabled=!running;for(const id of ['batchFiles','batchCamera','batchFilesButton','batchCameraButton','batchMode','batchLang','batchMarginX','batchMarginY','batchPrevPhoto','batchNextPhoto'])$(id).disabled=running||saving||ready;$('batchClear').disabled=running||saving}
- function resetPreview(){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl='';preview.replaceChildren();if(!files.length){$('batchFileCount').textContent='Sin fotos';return}previewIdx=Math.max(0,Math.min(previewIdx,files.length-1));previewUrl=URL.createObjectURL(files[previewIdx]);const img=document.createElement('img');img.src=previewUrl;img.alt='Vista previa de la página';preview.append(img);const overlay=document.createElement('div');overlay.className='batchOverlay';overlay.style.inset=my.value+'% '+mx.value+'%';overlay.style.gridTemplateColumns='repeat('+(mode.value==='page'?4:1)+',1fr)';overlay.style.gridTemplateRows='repeat('+(mode.value==='page'?4:1)+',1fr)';for(let i=0;i<(mode.value==='page'?16:1);i++){const cell=document.createElement('span');cell.textContent=i+1;overlay.append(cell)}preview.append(overlay);$('batchFileCount').textContent=(previewIdx+1)+' / '+files.length+' fotos · '+files[previewIdx].name}
+ function resetPreview(){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl='';preview.replaceChildren();if(!files.length){$('batchFileCount').textContent='Sin fotos';return}previewIdx=Math.max(0,Math.min(previewIdx,files.length-1));previewUrl=URL.createObjectURL(files[previewIdx]);const img=document.createElement('img');img.src=previewUrl;img.alt='Vista previa de la página';preview.append(img);const overlay=document.createElement('div');overlay.className='batchOverlay';overlay.style.inset=my.value+'% '+mx.value+'%';overlay.style.gridTemplateColumns='repeat('+(mode.value==='page'?SIDE:1)+',1fr)';overlay.style.gridTemplateRows='repeat('+(mode.value==='page'?SIDE:1)+',1fr)';for(let i=0;i<(mode.value==='page'?SIZE:1);i++){const cell=document.createElement('span');cell.textContent=i+1;overlay.append(cell)}preview.append(overlay);$('batchFileCount').textContent=(previewIdx+1)+' / '+files.length+' fotos · '+files[previewIdx].name}
  function addFiles(incoming){if(ready||running)return;for(const f of incoming){if(!f.type.startsWith('image/')&&!/\.(heic|heif|jpg|jpeg|png|webp)$/i.test(f.name))continue;if(files.length>=12)break;files.push(f)}resetPreview();message(files.length?'Ajusta la cuadrícula sobre las cartas antes de escanear. Máximo 12 fotos por lote.':'Selecciona imágenes compatibles.');controls()}
  function crop(img,rect){const c=document.createElement('canvas');const [x,y,w,h]=rect;const scale=Math.min(1,900/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));c.getContext('2d').drawImage(img,x,y,w,h,0,0,c.width,c.height);return c}
  function strip(c,top,height){const out=document.createElement('canvas');const y=Math.round(c.height*top),h=Math.max(1,Math.round(c.height*height));out.width=Math.max(600,c.width);out.height=Math.round(h*out.width/c.width);out.getContext('2d').drawImage(c,0,y,c.width,h,0,0,out.width,out.height);return out}
@@ -41,7 +41,7 @@ function createBatchUI(){
   }catch(e){if(row.revision===revision)row.matches.textContent='Catálogo no disponible. Puedes guardar una miniatura y el número leído.'}
   finally{if(row.revision===revision){row.pending=false;row.lookup.disabled=false;controls()}}
  }
- function addRow(c,ids,number,caption,lang){const row={n:ids[0]||0,number,language:lang,edition:null,checked:false,pending:false,revision:0};rows.push(row);const box=document.createElement('article');box.className='batchRow';const thumb=document.createElement('img');thumb.className='batchCrop';thumb.src=c.toDataURL('image/jpeg',.65);thumb.alt='Recorte temporal '+caption;box.append(thumb);const fields=document.createElement('div');fields.className='batchFields';box.append(fields);
+ function addRow(c,ids,number,caption,lang){const row={caption,n:ids[0]||0,number,language:lang,edition:null,checked:false,pending:false,revision:0};rows.push(row);const box=document.createElement('article');box.className='batchRow';const thumb=document.createElement('img');thumb.className='batchCrop';thumb.src=c.toDataURL('image/jpeg',.65);thumb.alt='Recorte temporal '+caption;box.append(thumb);const fields=document.createElement('div');fields.className='batchFields';box.append(fields);
   const title=document.createElement('strong');title.textContent=caption;fields.append(title);const check=document.createElement('input');check.type='checkbox';const label=document.createElement('label');label.className='batchCheck';label.append(check,document.createTextNode(' Confirmo que esta carta corresponde al Pokémon'));fields.append(label);
   const species=document.createElement('input');species.className='field';species.placeholder='Nombre exacto o # Pokédex';species.setAttribute('aria-label','Especie');species.setAttribute('list','batchSpecies');species.value=row.n?name(row.n):'';fields.append(species);
   const hint=document.createElement('small');fields.append(hint);const suggestions=document.createElement('div');suggestions.className='row';for(const n of ids.slice(0,4)){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=name(n);b.onclick=()=>{species.value=name(n);changeSpecies()};suggestions.append(b)}fields.append(suggestions);
@@ -54,15 +54,33 @@ function createBatchUI(){
   species.oninput=changeSpecies;numField.oninput=()=>{row.number=numField.value.slice(0,40);invalidate();controls()};language.onchange=()=>{row.language=language.value;invalidate();controls()};check.onchange=()=>{row.checked=check.checked;controls()};row.lookup.onclick=()=>lookup(row);list.append(box);showHint();row.lookup.disabled=!row.n;return row
  }
  async function scanBatch(){
-  if(running||saving||ready||!files.length)return;running=true;ready=false;const t=++token;rows=[];list.replaceChildren();controls();let worker,skipped=0,completed=0;const side=mode.value==='page'?4:1,total=files.length*side*side,lang=$('batchLang').value;
+  if(running||saving||ready||!files.length)return;running=true;ready=false;const t=++token;rows=[];list.replaceChildren();controls();let worker,skipped=0,completed=0;const side=mode.value==='page'?SIDE:1,total=files.length*side*side,lang=$('batchLang').value;
   try{message('Cargando motor OCR local…');const engine=await loadOCR();if(t!==token)return;worker=await engine.createWorker('eng+spa',1);await worker.setParameters({tessedit_pageseg_mode:'6'});
-   for(let f=0;f<files.length&&t===token;f++){const url=URL.createObjectURL(files[f]);try{const img=new Image();img.src=url;await img.decode();for(let i=0;i<side*side&&t===token;i++){message('Leyendo carta '+(completed+1)+' de '+total+' · foto '+(f+1));const c=crop(img,gridRect(img.width,img.height,side,side,i,+mx.value,+my.value));let ids=[],number='';try{const top=await worker.recognize(strip(c,0,.28));if(t!==token)break;ids=candidates(top.data.text);const bottom=await worker.recognize(strip(c,.77,.23));if(t!==token)break;number=collectorNumber(bottom.data.text)}catch{if(t!==token)break}const row=addRow(c,ids,number,'Foto '+(f+1)+' · espacio '+(i+1),lang);completed++;if(row.n&&number)await lookup(row,true)}}catch{skipped++;completed+=side*side}finally{URL.revokeObjectURL(url)}}
+   for(let f=0;f<files.length&&t===token;f++){const url=URL.createObjectURL(files[f]);try{const img=new Image();img.src=url;await img.decode();for(let i=0;i<side*side&&t===token;i++){message('Leyendo carta '+(completed+1)+' de '+total+' · foto '+(f+1));const c=crop(img,gridRect(img.width,img.height,side,side,i,+mx.value,+my.value));let ids=[],number='';try{const top=await worker.recognize(strip(c,0,.28));if(t!==token)break;ids=candidates(top.data.text);const bottom=await worker.recognize(strip(c,.77,.23));if(t!==token)break;number=collectorNumber(bottom.data.text)}catch{if(t!==token)break}const row=addRow(c,ids,number,'Foto '+(f+1)+' · espacio '+(i+1),lang);row.slot=(page-1+f)*SIZE+i+1;completed++;if(row.n&&number)await lookup(row,true)}}catch{skipped++;completed+=side*side}finally{URL.revokeObjectURL(url)}}
   }catch(e){if(t===token)message('No se pudo iniciar el OCR. Comprueba conexión y vuelve a intentar. El alta manual sigue disponible.')}
   finally{if(worker)try{await worker.terminate()}catch{}running=false;ready=rows.length>0;if(t!==token)message('Escaneo detenido. Revisa las cartas ya procesadas.');else if(ready)message(rows.length+' espacios leídos'+(skipped?' · '+skipped+' fotos no compatibles':'')+'. Confirma solo las cartas reales y su especie; los huecos deben quedar sin marcar.');controls()}
  }
- async function saveBatch(){if(running||saving||!ready)return;const selected=rows.filter(r=>r.checked&&r.n);if(selected.some(r=>r.pending)){message('Espera a que termine la consulta de catálogo.');return}const next={...records};let added=0,duplicates=0;for(const r of selected){if(next[r.n]){duplicates++;continue}next[r.n]=batchRecord(r);added++}if(!added){message('No hay cartas nuevas; '+duplicates+' duplicadas.');return}if(!confirm('Guardar '+added+' especies nuevas y omitir '+duplicates+' duplicadas?'))return;saving=true;controls();try{await persist(next);render();toast(added+' cartas añadidas');dialog.close()}catch{message('No se pudo guardar. Conserva el lote y exporta un respaldo si el almacenamiento está lleno.')}finally{saving=false;controls()}}
+ async function saveBatch(){if(running||saving||!ready)return;const selected=rows.filter(r=>r.checked&&r.n);if(selected.some(r=>r.pending)){message('Espera a que termine la consulta de catálogo.');return}const next={...records},used=slotMap();
+  let added=0,duplicates=0;
+  for(const r of selected){
+   if(next[r.n]){duplicates++;continue}
+   const card=batchRecord(r);
+   if(anniversary){
+    card.slot=mode.value==='page'?r.slot:freeSlot(used,(page-1)*SIZE+1);
+    if(!card.slot||card.slot>360||used.has(card.slot)){
+     message('Posición ocupada o fuera de capacidad en '+r.caption+'. Desmarca esa carta o cambia de página antes de escanear.');return;
+    }
+    used.set(card.slot,r.n);
+   }
+   next[r.n]=card;added++;
+  }
+  if(!added){message('No hay cartas nuevas. Duplicadas: '+duplicates);return}
+  if(!confirm('¿Guardar '+added+' especies nuevas en '+binderName()+' y omitir '+duplicates+' duplicadas?'))return;
+  saving=true;controls();try{await persist(next);render();toast(added+' cartas añadidas');dialog.close()}catch{message('No se pudo guardar. Conserva el lote y exporta un respaldo si el almacenamiento está lleno.')}finally{saving=false;controls()}}
  function clear(){token++;rows=[];files=[];ready=false;previewIdx=0;list.replaceChildren();resetPreview();message('Añade fotos de páginas completas o cartas individuales.');controls()}
- $('batchOpen').onclick=()=>{clear();dialog.showModal()};
+ $('batchOpen').onclick=()=>{clear();
+  $('batchDestination').textContent=binderName()+(anniversary?' · Las páginas se guardan desde la página '+page+' en el orden elegido, respetando los huecos. Las cartas individuales ocupan espacios libres.':' · Cada carta va a su número nacional.');
+  dialog.showModal()};
  $('batchClose').onclick=()=>{if(!running&&!saving&&(!rows.length||confirm('¿Cerrar y descartar las cartas sin guardar?')))dialog.close()};
  dialog.addEventListener('cancel',e=>{e.preventDefault();$('batchClose').click()});dialog.addEventListener('close',()=>{clear()});
  fileInput.onchange=()=>{addFiles(fileInput.files);fileInput.value=''};camInput.onchange=()=>{addFiles(camInput.files);camInput.value=''};
